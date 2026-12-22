@@ -177,9 +177,9 @@ Paper: "Gradient descent reliably finds depth- and gate-optimal circuits for gen
 
 ---
 
-## 4. Recommended Implementation Plan
+## 4. Recommended Architecture & Design Considerations
 
-### 4.1 Module structure (new code in `src/qnvkit/`)
+### 4.1 Module structure (proposed for `src/qnvkit/`)
 
 ```
 src/qnvkit/
@@ -191,7 +191,7 @@ src/qnvkit/
 └── gates.py              # Already has get_gate_matrix
 ```
 
-### 4.2 Key functions to implement
+### 4.2 Key functions for the synthesis pipeline
 
 1. `kak_decompose(U: np.ndarray) -> Tuple[float, float, float, np.ndarray, np.ndarray, np.ndarray, np.ndarray]`
    - Input: 4×4 unitary $U \in SU(4)$
@@ -204,8 +204,8 @@ src/qnvkit/
    - Return list of `Op` objects in circuit order
 
 3. `synthesize_1q_zyz(U: np.ndarray) -> Tuple[float, float, float]`
-   - Reuse existing `euler_zyz_decompose` from `euler.py`
-   - Return $(\beta, \gamma, \delta)$ angles
+   - The existing `euler_zyz_decompose` in `euler.py:12` is well-structured and can be directly reused for ZYZ angle extraction
+   - Returns $(\beta, \gamma, \delta)$ angles
 
 4. `unitary_synthesis(U: np.ndarray) -> Dict`
    - Top-level function: validate unitary $\to$ ZYZ 1q decomposition $\to$ if 2q: KAK decomposition $\to$ generate circuit
@@ -267,15 +267,24 @@ src/qnvkit/
 
 ---
 
-## 6. Week 1 Next Steps
+## 6. Identified Implementation Tasks for Week 1
+
+The following tasks were identified from the research as necessary to meet Stage 1 requirements:
 
 1. **Implement `kak_decompose(U_4x4)`** in `src/qnvkit/decompose/kak.py` using magic basis diagonalization (following Kraus & Cirac arXiv:quant-ph/0011050).
+
 2. **Implement `synthesize_2q_kak(U)`** that generates the 3-CNOT universal circuit (or 1/2 CNOT for degenerate cases).
-3. **Refactor `euler_zyz_decompose`** from existing `euler.py` into a shared utility if not already done; ensure degenerate case handling ($\gamma \approx 0, \pi$).
+
+3. **Leverage existing `euler_zyz_decompose`** from `euler.py` — the current implementation is production-ready with degenerate case handling ($\gamma \approx 0, \pi$) at $10^{-7}$ tolerance.
+
 4. **Write `unitary_synthesis(U)`** top-level function that orchestrates 1q ZYZ + 2q KAK + circuit generation.
+
 5. **Implement `verify_synthesis()`**: generate 1,000 random 1Q + 1,000 random 2Q Haar unitaries + named cases; compute reconstruction error $< 10^{-8}$ after global phase removal; produce CNOT count table.
+
 6. **Test against named cases**: identity (0 CNOT), CNOT (1 CNOT), SWAP (3 CNOT), product gates.
+
 7. **Add input validation**: reject non-unitary / wrong-size matrices.
+
 8. **Run Stage 1 verification**: `python verify.py` should print PASS for all tests; `results/` should contain tables and plots.
 
 ---
