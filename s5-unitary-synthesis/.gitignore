@@ -1,0 +1,23 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Local planning notes, reference PDFs, and study material (never committed)
+/planning/
+
+# Local tooling
+graphify-out/
+.graphifyrc
+.DS_Store
+*.swp
