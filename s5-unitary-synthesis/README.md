@@ -150,7 +150,8 @@ s5-unitary-synthesis/
 |-- verify.py                       Master Stage 1 verification script
 |-- synthesize.py                   Command-line tool for live synthesis demos
 |-- docs/
-|   `-- CONVENTIONS.md              Gate definitions, qubit ordering, Magic Basis, tolerances
+|   |-- CONVENTIONS.md              Gate definitions, qubit ordering, Magic Basis, tolerances
+|   `-- S5_Study_Textbook.md        In-depth theory textbook and line-by-line code walkthrough
 |-- src/unitary_synthesis/
 |   |-- __init__.py                 Package version
 |   |-- gates.py                    Canonical 1-qubit and 2-qubit gate matrices
