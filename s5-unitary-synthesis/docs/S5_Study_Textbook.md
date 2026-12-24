@@ -342,10 +342,10 @@ $$\mathcal{R}_z(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\t
 
 More generally, conjugating $\vec{r}\cdot\vec{\sigma}$ by $R_{\hat{n}}(\theta)$ rotates $\vec{r}$ according to **Rodrigues' 3D rotation formula**:
 
-$$R_{\hat{n}}(\theta)\,(\vec{r}\cdot\vec{\sigma})\,R_{\hat{n}}(\theta)^\dagger = \vec{r}\,'\cdot\vec{\sigma}, \qquad \vec{r}\,' = (\cos\theta)\vec{r} + (1 - \cos\theta)(\hat{n}\cdot\vec{r})\hat{n} + (\sin\theta)(\hat{n}\times\vec{r})$$
+$$R_{\hat{n}}(\theta)\,(\vec{r}\cdot\vec{\sigma})\,R_{\hat{n}}(\theta)^\dagger = \vec{r}'\cdot\vec{\sigma}, \qquad \vec{r}' = (\cos\theta)\vec{r} + (1 - \cos\theta)(\hat{n}\cdot\vec{r})\hat{n} + (\sin\theta)(\hat{n}\times\vec{r})$$
 
 **The Spinor Double Cover ($SU(2) / \{\pm I\} \cong SO(3)$):**
-- Set $\theta = 2\pi$ ($360^\circ$ rotation on the Bloch sphere): $\vec{r}\,' = \vec{r}$ (every 3D Bloch vector returns to where it started), **yet** the $2\times 2$ unitary matrix is:
+- Set $\theta = 2\pi$ ($360^\circ$ rotation on the Bloch sphere): $\vec{r}' = \vec{r}$ (every 3D Bloch vector returns to where it started), **yet** the $2\times 2$ unitary matrix is:
   $$R_{\hat{n}}(2\pi) = \cos(\pi) I_2 - i\sin(\pi)(\hat{n}\cdot\vec{\sigma}) = -I_2$$
 - It takes a $\theta = 4\pi$ ($720^\circ$) rotation for $R_{\hat{n}}(4\pi) = +I_2$!
 - Every 3D rotation $\mathcal{R} \in SO(3)$ corresponds to **two** matrices $+V$ and $-V$ in $SU(2)$. If you only care about equivalence up to global phase, $+V$ and $-V$ represent the same single-qubit gate. If you also track exact global phase $\alpha$ (as our `decompose_zyz` does!), shifting any rotation parameter by $2\pi$ flips $+V \to -V = e^{i\pi} V$, which is why `_wrap_pi_with_phase` adds $\pi$ to `alpha`.
@@ -418,7 +418,7 @@ Three error metrics appear across quantum synthesis literature. Here is how they
    $$E_{\text{Frob}}(U, \tilde{U}) = \sqrt{2d - 2|\operatorname{Tr}(\tilde{U}^\dagger U)|}$$
    Check on $U = R_y(\varepsilon)$ vs $I_2$ ($d = 2$): $\operatorname{Tr}(I_2^\dagger R_y(\varepsilon)) = 2\cos(\varepsilon/2)$, so:
    $$E_{\text{Frob}}(I_2, R_y(\varepsilon)) = \sqrt{4 - 4\cos(\varepsilon/2)} = \sqrt{8\sin^2(\varepsilon/4)} = 2\sqrt{2}\,\left|\sin\frac{\varepsilon}{4}\right|$$
-   Look at `tests/test_sprint1.py` line 93: `assert np.isclose(err_ab, 2.0 * np.sqrt(2.0) * np.sin(eps / 4.0), atol=1e-14)`. That test checks this exact closed-form identity!
+   Look at `tests/test_sprint1.py` line 92: `assert np.isclose(err_ab, 2.0 * np.sqrt(2.0) * np.sin(eps / 4.0), atol=1e-14)`. That test checks this exact closed-form identity!
 
 ### 4.3 Proof of Physical Measurement Error Bound and Multi-Gate Error Accumulation (N&C Box 4.1, p. 195)
 
@@ -513,7 +513,7 @@ $$H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$$
 3. $|v_{00}| = 1/\sqrt{2}$ and $|v_{10}| = 1/\sqrt{2} \implies \gamma = 2\operatorname{atan2}(1/\sqrt{2}, 1/\sqrt{2}) = \pi/2$.
 4. $\arg(v_{00}) = \arg(-i/\sqrt{2}) = -\pi/2$ and $\arg(v_{10}) = \arg(-i/\sqrt{2}) = -\pi/2$.
 5. `half_sum = -(-pi/2) = +pi/2`, `half_diff = -pi/2`, so $\beta = 0$ and $\delta = \pi$.
-   *(Note: if floating-point evaluates $-i \cdot 1$ with `-0.0` real part or if wrapping shifts $\pi$, $R_z(\pi) R_y(\pi/2)$ and $R_y(\pi/2) R_z(\pi)$ differ only by whether $X$ flips before or after; let us check our actual CLI output: `synthesize.py --gate H` gave `00: RZ(pi)` then `01: RY(pi/2)`, meaning `delta = pi` acts first in time, followed by `gamma = pi/2`, with `beta = 0` pruned! Let us verify the product: $e^{i\pi/2} R_y(\pi/2) R_z(\pi) = i \cdot \frac{1}{\sqrt{2}}\begin{pmatrix}1 & -1 \\ 1 & 1\end{pmatrix}\begin{pmatrix}-i & 0 \\ 0 & i\end{pmatrix} = \frac{1}{\sqrt{2}}\begin{pmatrix}1 & 1 \\ 1 & -1\end{pmatrix} = H$!)*
+   *(Verify against our actual CLI output: `synthesize.py --gate H` prints `00: RZ(pi)` then `01: RY(pi/2)`, meaning `delta = pi` acts first in time, followed by `gamma = pi/2`, with `beta = 0` pruned. Matrix product check: $e^{i\pi/2} R_y(\pi/2) R_z(\pi) = i \cdot \frac{1}{\sqrt{2}}\begin{pmatrix}1 & -1 \\ 1 & 1\end{pmatrix}\begin{pmatrix}-i & 0 \\ 0 & i\end{pmatrix} = \frac{1}{\sqrt{2}}\begin{pmatrix}1 & 1 \\ 1 & -1\end{pmatrix} = H$! Note that order matters: reversing the two gates to $e^{i\pi/2} R_z(\pi) R_y(\pi/2)$ does not equal $H$.)*
 
 #### Worked Example B (Gimbal Lock at $\gamma = 0$): Phase Gate $T$
 $$T = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\pi/4} \end{pmatrix}$$
@@ -560,7 +560,7 @@ Not for $\gamma$ (which `atan2` computes accurately even at $10^{-20}$!), but fo
 - Calling `np.angle(v[1, 0])` on random rounding dust produces a **random garbage angle $\phi_{\text{dust}} \in (-\pi, \pi]$**, emitting two huge canceling rotations $R_z(+\phi_{\text{dust}})$ and $R_z(-\phi_{\text{dust}})$ instead of a clean single $R_z$ gate!
 - Thresholding at `GIMBAL_TOL = 1e-12` eliminates all numerical dust cleanly while bounding the worst-case truncation error by:
   $$\max_{|v_{10}| < 10^{-12}} E_{\text{Frob}}\big(R_y(\gamma), I_2\big) = 2\sqrt{2}\sin\frac{\gamma}{4} \approx \frac{\gamma}{\sqrt{2}} \approx \sqrt{2}\,|v_{10}| < 1.42 \times 10^{-12} \ll 10^{-8}$$
-  *(For `Ry(1e-12)`, $|v_{10}| = 5 \times 10^{-13}$, giving $\sqrt{2} \times 5 \times 10^{-13} = 7.071 \times 10^{-13}$, matching `verify.py` to four decimal places!)*
+  *(For `Ry(1e-12)`, $|v_{10}| = 5 \times 10^{-13}$, giving $7.071 \times 10^{-13}$; for `Ry(pi - 1e-12)`, rounding at the threshold gives $7.072 \times 10^{-13}$, which is the `max_err=7.072e-13` printed by `verify.py`.)*
 
 ### 5.5 Haar Measure on $U(d)$ and Full Proof of Mezzadri's QR Algorithm (2007)
 
@@ -580,7 +580,7 @@ Let us prove from first principles why `haar.py` works:
 1. **Draw a Complex Ginibre Matrix $Z$:** Let $Z \in \mathbb{C}^{d\times d}$ have independent entries $Z_{jk} = \frac{1}{\sqrt{2}}(X_{jk} + i Y_{jk})$ with $X_{jk}, Y_{jk} \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$. The joint probability density of $Z$ is:
    $$p(Z) = \frac{1}{\pi^{d^2}} \prod_{j,k=1}^d e^{-|Z_{jk}|^2} = \frac{1}{\pi^{d^2}} \exp\!\left(-\sum_{j,k} |Z_{jk}|^2\right) = \frac{1}{\pi^{d^2}} \exp\!\big(-\operatorname{Tr}(Z^\dagger Z)\big)$$
 2. **Prove $Z$ is Left-Unitarily Invariant:** Let $W \in U(d)$ be any fixed unitary matrix and set $Z' = W Z$. Since $|\det W| = 1$ (unit Jacobian) and:
-   $$\operatorname{Tr}(Z'^\dagger Z') = \operatorname{Tr}(Z^\dagger \underbrace{W^\dagger W}_{I_d} Z) = \operatorname{Tr}(Z^\dagger Z)$$
+   $$\operatorname{Tr}((Z')^\dagger Z') = \operatorname{Tr}(Z^\dagger \underbrace{W^\dagger W}_{I_d} Z) = \operatorname{Tr}(Z^\dagger Z)$$
    we have $p(W Z) = p(Z)$, so **$W Z$ has the exact same probability distribution as $Z$**! *(Also note $\det(Z) \neq 0$ with probability $1$ because $\det(Z) = 0$ is a lower-dimensional polynomial surface of measure zero.)*
 3. **Why Standard QR Is Ambiguous:** Any invertible $Z$ factors as $Z = Q R$ with $Q \in U(d)$ and $R$ upper-triangular. However, for *any* diagonal unitary matrix $\Lambda = \operatorname{diag}(e^{i\theta_1}, \dots, e^{i\theta_d})$, setting $\tilde{Q} = Q\Lambda$ and $\tilde{R} = \Lambda^\dagger R$ ALSO satisfies $\tilde{Q}\tilde{R} = QR = Z$ with $\tilde{Q} \in U(d)$ and $\tilde{R}$ upper-triangular! Standard Householder QR (`np.linalg.qr`) picks $\Lambda$ depending on internal reflection pivot signs, breaking unitary invariance ($Q(WZ) \neq W Q(Z)$!).
 4. **Make QR Unique by Enforcing Positive Real Diagonals on $\tilde{R}$:** Suppose $Z = Q_1 R_1 = Q_2 R_2$ are two QR factorizations of an invertible matrix $Z$ such that **both $R_1$ and $R_2$ have strictly real, positive diagonal entries** ($(R_1)_{jj} > 0$ and $(R_2)_{jj} > 0$). Rearranging gives:

@@ -54,8 +54,8 @@ Identities enforced by `tests/test_conventions.py`:
 
 | Constant | Default | Purpose |
 | :--- | :---: | :--- |
-| `UNITARY_ATOL` | `1e-10` | Input validation limit on $\|U^\dagger U - I\|_F$ |
-| `GIMBAL_TOL` | `1e-12` | ZYZ gimbal-lock switch on $|v_{10}|$ and $|v_{00}|$ |
+| `UNITARY_ATOL` | `1e-10` | Input validation limit on $\Vert U^\dagger U - I\Vert_F$ |
+| `GIMBAL_TOL` | `1e-12` | ZYZ gimbal-lock switch on $\vert v_{10}\vert$ and $\vert v_{00}\vert$ |
 | `DEGEN_EIG_TOL` | `1e-9` | Eigenvalue clustering tolerance in KAK diagonalization |
 | `WEYL_TOL` | `1e-9` | Weyl chamber boundary threshold for 0, 1, 2, or 3 CNOTs |
 | `RECON_PASS_TOL` | `1e-8` | Stage 1 required maximum phase-aligned reconstruction error |
