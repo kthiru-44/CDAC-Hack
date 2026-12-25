@@ -1,6 +1,6 @@
 # Research Summary: S5 Unitary Synthesis — Analytic vs Numerical
 **Stage 1 Review Expectations** (Cat in the Box team) — Problem S5: *Unitary synthesis: analytic versus numerical*
-**Extracted from**: `/mnt/shared/projects/CDAC-Hack/Stage1_Review_Expectations.pdf`
+**Extracted from**: `docs/Stage1_Review_Expectations.pdf`
 **Completion date**: 2026-12-22
 
 ---
@@ -57,7 +57,7 @@ where $\alpha, \beta, \gamma, \delta \in \mathbb{R}$, $\gamma \in [0,\pi]$, and 
 | $\gamma = 0$ (|a|=1, |b|=0) | Only $\beta + \delta = \text{fixed}$; gimbal lock — one Z-rotation absorbs into global phase |
 | $\gamma = \pi$ (|a|=0, |b|=1) | Only $\beta - \delta = \text{fixed}$; gimbal lock — subtractive Z-rotations |
 
-Existing `qnvkit` code (`src/qnvkit/decompose/euler.py:12`) implements a robust ZYZ decomposition with `np.isclose` tolerance checks at $10^{-7}$, and special cases for $\gamma \approx 0$ and $\gamma \approx \pi$.
+**Correction:** the hackathon `qnvkit` routine (`src/qnvkit/decompose/euler.py:12`) is *not* suitable for S5. Its `np.isclose` checks add a default relative tolerance of $10^{-5}$ on top of `atol`, so small Y rotations are treated as zero (error $7\times10^{-5}$ at $\gamma=10^{-4}$, $6\times10^{-3}$ at $\gamma=0.008$, against the $10^{-8}$ limit). S5 uses its own gimbal-safe `unitary_synthesis/zyz.py` instead.
 
 #### Circuit synthesis from ZYZ angles
 
@@ -128,7 +128,7 @@ Existing implementations:
 #### Existing code hooks for KAK in the local repo
 
 Looking at `qnvkit` imports and existing decomposition:
-- `euler.py:euler_zyz_decompose` → usable for step 1 (single-qubit)
+- `euler.py:euler_zyz_decompose` → not usable (tolerance bug, see §2.1)
 - `rules.py:decompose_two_qubit_gate` → rule-based 2q decompositions (CX↔CZ, CRX, CRY, CRZ, CP, CU1-3)
 - `decomposer.py:decompose` → orchestrates 1q Euler synthesis + 2q rule decomposition
 - Missing: a general `kak_decompose(U_4x4)` function that returns (x,y,z,K1,K2,K3,K4)
@@ -204,7 +204,7 @@ src/qnvkit/
    - Return list of `Op` objects in circuit order
 
 3. `synthesize_1q_zyz(U: np.ndarray) -> Tuple[float, float, float]`
-   - The existing `euler_zyz_decompose` in `euler.py:12` is well-structured and can be directly reused for ZYZ angle extraction
+   - Implemented in `s5-unitary-synthesis/src/unitary_synthesis/zyz.py` (do not reuse the older `euler_zyz_decompose`, see §2.1)
    - Returns $(\beta, \gamma, \delta)$ angles
 
 4. `unitary_synthesis(U: np.ndarray) -> Dict`
@@ -262,7 +262,7 @@ src/qnvkit/
 
 - **Qiskit** `qiskit/synthesis/two_qubit/two_qubit_decompose.py:TwoQubitBasisDecomposer` — KAK + Weyl chamber decomposition; supports `euler_basis='ZYZ'`, `'ZXZ'`, `'XYX'`, etc.
 - **Cirq** `cirq.kak_decomposition` and `cirq.two_qubit_matrix_to_cz_operations` — Magic-basis KAK; returns `(x,y,z)` interaction coefficients + single-qubit ops before/after.
-- **Local repo** `qnvkit/src/qnvkit/decompose/euler.py:euler_zyz_decompose` — ZYZ 1q decomposition (existing, reusable).
+- **Local repo** `qnvkit/src/qnvkit/decompose/euler.py:euler_zyz_decompose` — ZYZ 1q decomposition (has a small-angle tolerance bug; not used by S5).
 - **Local repo** `qnvkit/src/qnvkit/decompose/rules.py` — Exact two-qubit rule-based decompositions (CX↔CZ, CRX, CRY, CRZ, CP, CU1-3, CU).
 
 ---
@@ -275,7 +275,7 @@ The following tasks were identified from the research as necessary to meet Stage
 
 2. **Implement `synthesize_2q_kak(U)`** that generates the 3-CNOT universal circuit (or 1/2 CNOT for degenerate cases).
 
-3. **Leverage existing `euler_zyz_decompose`** from `euler.py` — the current implementation is production-ready with degenerate case handling ($\gamma \approx 0, \pi$) at $10^{-7}$ tolerance.
+3. **Do not reuse `euler_zyz_decompose`** from `euler.py`: it fails the $10^{-8}$ bound for small Y rotations (see correction in §2.1). Use `unitary_synthesis/zyz.py`, which is already implemented and passing.
 
 4. **Write `unitary_synthesis(U)`** top-level function that orchestrates 1q ZYZ + 2q KAK + circuit generation.
 
