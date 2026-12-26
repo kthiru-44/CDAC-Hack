@@ -32,9 +32,9 @@ Note for external baseline comparisons: Qiskit uses little-endian ordering ($|q_
 
 Given target $U \in U(d)$ and reconstructed circuit unitary $\tilde{U} \in U(d)$ ($d \in \{2, 4\}$), the phase $\phi^*$ that minimizes $\|U - e^{i\phi}\tilde{U}\|_F$ is:
 
-$$e^{i\phi^*} = \frac{\operatorname{Tr}(\tilde{U}^\dagger U)}{|\operatorname{Tr}(\tilde{U}^\dagger U)|}, \qquad E_{\text{Frob}}(U, \tilde{U}) = \left\| U - e^{i\phi^*} \tilde{U} \right\|_F$$
+$$e^{i\phi^*} = \frac{\mathrm{Tr}(\tilde{U}^\dagger U)}{|\mathrm{Tr}(\tilde{U}^\dagger U)|}, \qquad E_{\text{Frob}}(U, \tilde{U}) = \left\| U - e^{i\phi^*} \tilde{U} \right\|_F$$
 
-Because $\tilde{U}^\dagger U \approx e^{i\phi} I_d$, the trace magnitude $|\operatorname{Tr}(\tilde{U}^\dagger U)| \approx d$ remains non-zero even when $\operatorname{Tr}(U) = 0$ (such as $X$, $Y$, $Z$, and CNOT).
+Because $\tilde{U}^\dagger U \approx e^{i\phi} I_d$, the trace magnitude $|\mathrm{Tr}(\tilde{U}^\dagger U)| \approx d$ remains non-zero even when $\mathrm{Tr}(U) = 0$ (such as $X$, $Y$, $Z$, and CNOT).
 
 Stage 1 acceptance requires $E_{\text{Frob}}(U, \tilde{U}) < 10^{-8}$.
 
@@ -45,10 +45,10 @@ $$M = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 & 0 & 0 & i \\ 0 & i & 1 & 0 \\ 0 & i
 Identities enforced by `tests/test_conventions.py`:
 
 - $M^\dagger M = I_4$
-- For all $A, B \in SU(2)$: $O = M^\dagger (A \otimes B) M \in SO(4)$, meaning $\operatorname{Im}(O) = 0$, $O^T O = I_4$, and $\det(O) = +1$
-- $M^\dagger (X \otimes X) M = \operatorname{diag}(+1, +1, -1, -1)$
-- $M^\dagger (Y \otimes Y) M = \operatorname{diag}(-1, +1, -1, +1)$
-- $M^\dagger (Z \otimes Z) M = \operatorname{diag}(+1, -1, -1, +1)$
+- For all $A, B \in SU(2)$: $O = M^\dagger (A \otimes B) M \in SO(4)$, meaning $\mathrm{Im}(O) = 0$, $O^T O = I_4$, and $\det(O) = +1$
+- $M^\dagger (X \otimes X) M = \mathrm{diag}(+1, +1, -1, -1)$
+- $M^\dagger (Y \otimes Y) M = \mathrm{diag}(-1, +1, -1, +1)$
+- $M^\dagger (Z \otimes Z) M = \mathrm{diag}(+1, -1, -1, +1)$
 
 ## 5. Numerical Tolerances
 

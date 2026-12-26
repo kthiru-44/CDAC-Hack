@@ -68,8 +68,11 @@ Before diving into matrix decompositions, you can prove the exact minimum gate c
   *(The lower-triangular equations $u_j^\dagger u_i = (u_i^\dagger u_j)^* = 0$ are just conjugates of the upper-triangular ones, so they add no new constraints.)*
 - Total independent real constraints: $d + d(d - 1) = d^2$.
 - Remaining free real parameters in $U(d)$:
+
   $$\dim_{\mathbb{R}} U(d) = 2d^2 - d^2 = d^2$$
+
 - Because $U$ and $e^{i\alpha} U$ represent the exact same physical quantum operation, removing the 1 unobservable global phase $\alpha$ projects $U(d)$ onto $SU(d)$ ($\det U = +1$), leaving:
+
   $$\dim_{\mathbb{R}} SU(d) = d^2 - 1$$
 
 #### Step 2: Apply this to 1 qubit ($d = 2$)
@@ -112,19 +115,20 @@ For deeper reading alongside this chapter, see N&C Section 1.2 (pp. 13 to 17) an
 
 Every complex number $z = x + iy$ ($x, y \in \mathbb{R}, i^2 = -1$) has two representations:
 
-- **Cartesian:** real part $x = \operatorname{Re}(z)$ and imaginary part $y = \operatorname{Im}(z)$, with conjugate $z^* = x - iy$.
+- **Cartesian:** real part $x = \mathrm{Re}(z)$ and imaginary part $y = \mathrm{Im}(z)$, with conjugate $z^* = x - iy$.
 - **Polar:** magnitude $r = |z| = \sqrt{z^* z} = \sqrt{x^2 + y^2} \ge 0$ and phase angle $\phi = \arg(z) \in (-\pi, \pi]$, related by Euler's identity:
+
   $$z = r e^{i\phi} = r(\cos\phi + i\sin\phi)$$
 
-Why we always extract phase using $\operatorname{atan2}(y, x)$ (`np.angle(z)` in NumPy) rather than $\arctan(y/x)$:
+Why we always extract phase using $\mathrm{atan2}(y, x)$ (`np.angle(z)` in NumPy) rather than $\arctan(y/x)$:
 - $\arctan(y/x)$ divides by zero when $x = 0$ and cannot distinguish $(x, y) = (1, 1)$ ($\phi = +\pi/4$) from $(-1, -1)$ ($\phi = -3\pi/4$) because both have ratio $y/x = +1$.
-- $\operatorname{atan2}(y, x)$ inspects the signs of $x$ and $y$ separately, returning the exact unique angle in $(-\pi, \pi]$ across all four quadrants without division by zero.
+- $\mathrm{atan2}(y, x)$ inspects the signs of $x$ and $y$ separately, returning the exact unique angle in $(-\pi, \pi]$ across all four quadrants without division by zero.
 
 Useful complex identities used constantly in unitary synthesis:
 1. $|e^{i\phi}| = \sqrt{\cos^2\phi + \sin^2\phi} = 1$ for every real $\phi$.
 2. $(e^{i\phi})^* = e^{-i\phi} = (e^{i\phi})^{-1}$.
 3. $|z_1 z_2| = |z_1|\,|z_2|$ and $\arg(z_1 z_2) \equiv \arg(z_1) + \arg(z_2) \pmod{2\pi}$.
-4. $z + z^* = 2\operatorname{Re}(z)$ and $z - z^* = 2i\operatorname{Im}(z)$.
+4. $z + z^* = 2\mathrm{Re}(z)$ and $z - z^* = 2i\mathrm{Im}(z)$.
 
 ### 2.2 Hilbert Spaces, Bras, Kets, Inner Products, and Outer Products
 
@@ -132,8 +136,11 @@ In finite-dimensional quantum computing (N&C Section 2.1.4, p. 66), a **Hilbert 
 
 #### Kets and Bras
 - A **ket** $|\psi\rangle \in \mathbb{C}^d$ is a $d \times 1$ column vector:
+
   $$|\psi\rangle = \begin{pmatrix} \psi_0 \\ \psi_1 \\ \vdots \\ \psi_{d-1} \end{pmatrix}$$
+
 - Its dual **bra** $\langle\psi| = (|\psi\rangle)^\dagger$ is the $1 \times d$ conjugate-transposed row vector:
+
   $$\langle\psi| = \begin{pmatrix} \psi_0^* & \psi_1^* & \cdots & \psi_{d-1}^* \end{pmatrix}$$
 
 #### The Inner Product $\langle\phi|\psi\rangle$ (Row times Column = Scalar)
@@ -144,7 +151,9 @@ $$\langle\phi|\psi\rangle = \sum_{k=0}^{d-1} \phi_k^* \psi_k$$
 Three defining properties (check why the conjugate sits on the *first* vector!):
 1. **Conjugate symmetry:** $\langle\phi|\psi\rangle = \langle\psi|\phi\rangle^*$.
 2. **Linearity in the second slot, conjugate-linearity in the first slot:**
+
    $$\langle\phi | (a|\psi_1\rangle + b|\psi_2\rangle) = a\langle\phi|\psi_1\rangle + b\langle\phi|\psi_2\rangle, \qquad (\langle\phi|\cdot c)|\psi\rangle = c^*\langle\phi|\psi\rangle$$
+
    (If we did not conjugate the first slot, $\langle\psi|\psi\rangle$ for $|\psi\rangle = (i, 0)^T$ would be $i^2 = -1$ instead of $+1$!)
 3. **Positive definiteness:** $\langle\psi|\psi\rangle = \sum_{k=0}^{d-1} |\psi_k|^2 \ge 0$, with equality if and only if $|\psi\rangle = 0$. The Euclidean norm (length) is $\||\psi\rangle\| = \sqrt{\langle\psi|\psi\rangle}$.
 
@@ -167,6 +176,7 @@ For any orthonormal basis $\{|k\rangle\}_{k=0}^{d-1}$:
 $$\sum_{k=0}^{d-1} |k\rangle\langle k| = I_d$$
 
 *Proof:* Apply the left-hand side to any vector $|v\rangle = \sum_{j=0}^{d-1} v_j |j\rangle$:
+
 $$\left(\sum_{k=0}^{d-1} |k\rangle\langle k|\right)|v\rangle = \sum_{k=0}^{d-1} |k\rangle \langle k | \left(\sum_{j=0}^{d-1} v_j |j\rangle\right) = \sum_{k,j} v_j |k\rangle \underbrace{\langle k | j \rangle}_{\delta_{kj}} = \sum_{k=0}^{d-1} v_k |k\rangle = |v\rangle$$
 
 Inserting $I = \sum_k |k\rangle\langle k|$ twice turns any abstract operator $A$ into its explicit matrix entries $A_{jk} = \langle j | A | k \rangle$:
@@ -191,19 +201,24 @@ $$|\psi\rangle = \cos\frac{\theta}{2}|0\rangle + e^{i\phi}\sin\frac{\theta}{2}|1
 Why does $(\theta, \phi)$ correspond to the 3D Cartesian unit vector $\vec{r} = (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)$? Compute the quantum expectation values $\langle P \rangle = \langle\psi|P|\psi\rangle$ of the three Pauli operators $X, Y, Z$:
 
 1. **$Z$ expectation value:**
+
    $$\langle\psi|Z|\psi\rangle = \begin{pmatrix} \cos\frac{\theta}{2} & e^{-i\phi}\sin\frac{\theta}{2} \end{pmatrix} \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix} \begin{pmatrix} \cos\frac{\theta}{2} \\ e^{i\phi}\sin\frac{\theta}{2} \end{pmatrix} = \cos^2\frac{\theta}{2} - \sin^2\frac{\theta}{2} = \cos\theta = r_z$$
+
 2. **$X$ expectation value:**
+
    $$\langle\psi|X|\psi\rangle = \begin{pmatrix} \cos\frac{\theta}{2} & e^{-i\phi}\sin\frac{\theta}{2} \end{pmatrix} \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \begin{pmatrix} \cos\frac{\theta}{2} \\ e^{i\phi}\sin\frac{\theta}{2} \end{pmatrix} = (e^{i\phi} + e^{-i\phi})\cos\frac{\theta}{2}\sin\frac{\theta}{2} = (2\cos\phi)\left(\frac{1}{2}\sin\theta\right) = \sin\theta\cos\phi = r_x$$
+
 3. **$Y$ expectation value:**
+
    $$\langle\psi|Y|\psi\rangle = \begin{pmatrix} \cos\frac{\theta}{2} & e^{-i\phi}\sin\frac{\theta}{2} \end{pmatrix} \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix} \begin{pmatrix} \cos\frac{\theta}{2} \\ e^{i\phi}\sin\frac{\theta}{2} \end{pmatrix} = -i(e^{i\phi} - e^{-i\phi})\cos\frac{\theta}{2}\sin\frac{\theta}{2} = (2\sin\phi)\left(\frac{1}{2}\sin\theta\right) = \sin\theta\sin\phi = r_y$$
 
 So the Bloch vector $\vec{r} = (\langle X\rangle, \langle Y\rangle, \langle Z\rangle)$ is **not** an arbitrary drawing convention; its three coordinates are literally the physical average measurement values of $X$, $Y$, and $Z$! Even better, you can check by multiplying out the $2\times 2$ matrix that the outer product projector $\rho = |\psi\rangle\langle\psi|$ equals:
 
 $$|\psi\rangle\langle\psi| = \frac{1}{2}\big(I + r_x X + r_y Y + r_z Z\big) = \frac{1}{2}(I + \vec{r}\cdot\vec{\sigma})$$
 
-Now use $\operatorname{Tr}(X) = \operatorname{Tr}(Y) = \operatorname{Tr}(Z) = 0$ and $\operatorname{Tr}(\sigma_j \sigma_k) = 2\delta_{jk}$ to compute the overlap between two states $|\psi_1\rangle$ (Bloch vector $\vec{r}_1$) and $|\psi_2\rangle$ (Bloch vector $\vec{r}_2$):
+Now use $\mathrm{Tr}(X) = \mathrm{Tr}(Y) = \mathrm{Tr}(Z) = 0$ and $\mathrm{Tr}(\sigma_j \sigma_k) = 2\delta_{jk}$ to compute the overlap between two states $|\psi_1\rangle$ (Bloch vector $\vec{r}_1$) and $|\psi_2\rangle$ (Bloch vector $\vec{r}_2$):
 
-$$|\langle\psi_1|\psi_2\rangle|^2 = \operatorname{Tr}\!\big(|\psi_1\rangle\langle\psi_1|\,|\psi_2\rangle\langle\psi_2|\big) = \frac{1}{4}\operatorname{Tr}\!\big((I + \vec{r}_1\cdot\vec{\sigma})(I + \vec{r}_2\cdot\vec{\sigma})\big) = \frac{1 + \vec{r}_1 \cdot \vec{r}_2}{2}$$
+$$|\langle\psi_1|\psi_2\rangle|^2 = \mathrm{Tr}\!\big(|\psi_1\rangle\langle\psi_1|\,|\psi_2\rangle\langle\psi_2|\big) = \frac{1}{4}\mathrm{Tr}\!\big((I + \vec{r}_1\cdot\vec{\sigma})(I + \vec{r}_2\cdot\vec{\sigma})\big) = \frac{1 + \vec{r}_1 \cdot \vec{r}_2}{2}$$
 
 Look at what this single formula reveals:
 - When $|\psi_1\rangle$ and $|\psi_2\rangle$ are **orthogonal** in $\mathbb{C}^2$ ($\langle\psi_1|\psi_2\rangle = 0$), we must have $1 + \vec{r}_1 \cdot \vec{r}_2 = 0 \implies \vec{r}_1 \cdot \vec{r}_2 = -1 \implies \vec{r}_2 = -\vec{r}_1$! Orthogonal quantum states always sit at **opposite poles ($180^\circ$ apart)** on the Bloch sphere (`|0>` vs `|1>` on $\pm z$, `|+>` vs `|->` on $\pm x$, `|+i>` vs `|-i>` on $\pm y$).
@@ -221,23 +236,31 @@ For a $d \times d$ complex matrix $U$, the following four statements are equival
 
 **Eigenvalues and Determinant of a Unitary:**
 If $U|v\rangle = \lambda|v\rangle$ with $|v\rangle \neq 0$, then:
+
 $$|\lambda|\,\||v\rangle\| = \|\lambda|v\rangle\| = \|U|v\rangle\| = \||v\rangle\| \implies |\lambda| = 1 \implies \lambda = e^{i\theta}$$
+
 Since $\det(U) = \prod_{k=1}^d \lambda_k$, we get $|\det(U)| = \prod_{k=1}^d |\lambda_k| = 1$, so $\det(U) = e^{i\Phi}$ for $\Phi = \sum_k \theta_k \in \mathbb{R}$.
 
 #### 2. Spectral Decomposition and Matrix Functions (N&C Box 2.2, p. 72; Section 2.1.8, p. 75)
 A matrix $M$ is **normal** if $M^\dagger M = M M^\dagger$. Both Hermitian matrices ($H^\dagger = H$) and unitary matrices ($U^\dagger U = I = U U^\dagger$) are normal.
 
-- **Spectral Theorem:** $M$ is normal if and only if there exists a unitary matrix $V$ (whose columns are orthonormal eigenvectors $|v_k\rangle$ of $M$) and a diagonal matrix $\Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_d)$ such that:
+- **Spectral Theorem:** $M$ is normal if and only if there exists a unitary matrix $V$ (whose columns are orthonormal eigenvectors $|v_k\rangle$ of $M$) and a diagonal matrix $\Lambda = \mathrm{diag}(\lambda_1, \dots, \lambda_d)$ such that:
+
   $$M = V \Lambda V^\dagger = \sum_{k=1}^d \lambda_k |v_k\rangle\langle v_k|$$
-- **Matrix Functions:** Given any scalar function $f(z)$ (such as $\exp(z)$, $\log(z)$, or $\sqrt{z}$) and a normal matrix $M = V \operatorname{diag}(\lambda_1, \dots, \lambda_d) V^\dagger$:
-  $$f(M) = V \operatorname{diag}\!\big(f(\lambda_1), \dots, f(\lambda_d)\big) V^\dagger = \sum_{k=1}^d f(\lambda_k)|v_k\rangle\langle v_k|$$
+
+- **Matrix Functions:** Given any scalar function $f(z)$ (such as $\exp(z)$, $\log(z)$, or $\sqrt{z}$) and a normal matrix $M = V \mathrm{diag}(\lambda_1, \dots, \lambda_d) V^\dagger$:
+
+  $$f(M) = V \mathrm{diag}\!\big(f(\lambda_1), \dots, f(\lambda_d)\big) V^\dagger = \sum_{k=1}^d f(\lambda_k)|v_k\rangle\langle v_k|$$
+
   Check consistency with the power series $e^M = \sum_{m=0}^\infty \frac{M^m}{m!}$: because $V^\dagger V = I$, $(V \Lambda V^\dagger)^m = V \Lambda^m V^\dagger$, so summing over $m$ transforms each eigenvalue $\lambda_k \mapsto e^{\lambda_k}$! In particular, if $H$ is Hermitian with real eigenvalues $E_k \in \mathbb{R}$, then $U = e^{-iH}$ has eigenvalues $e^{-iE_k}$ of modulus $1$, proving $e^{-iH}$ is always unitary!
 
 #### 3. Commuting Hermitian Matrices and Simultaneous Diagonalization (N&C Theorem 2.2, p. 77)
 Suppose $A$ and $B$ are both Hermitian ($A^\dagger = A, B^\dagger = B$) and they **commute**: $[A, B] = AB - BA = 0$.
 
 - If every eigenvalue of $A$ is distinct ($a_1 < a_2 < \dots < a_d$), each eigenspace is 1-dimensional. Take any eigenvector $|v\rangle$ of $A$ ($A|v\rangle = a|v\rangle$) and apply $A$ to $B|v\rangle$:
+
   $$A(B|v\rangle) = (AB)|v\rangle = (BA)|v\rangle = B(a|v\rangle) = a(B|v\rangle)$$
+
   So $B|v\rangle$ is *also* in the $a$-eigenspace of $A$! Since that eigenspace is 1-dimensional, $B|v\rangle$ must be a scalar multiple $b|v\rangle$, so $|v\rangle$ is automatically an eigenvector of $B$ too.
 - **What if $A$ has repeated (degenerate) eigenvalues?** Suppose eigenvalue $a$ has multiplicity $m > 1$, spanning an $m$-dimensional subspace $V_a$. An eigen-solver running on $A$ alone can return *any* orthonormal basis of $V_a$, which need NOT diagonalize $B$! However, the equation $A(B|v\rangle) = a(B|v\rangle)$ still proves that **$B$ maps $V_a$ into $V_a$**! Therefore, projecting $B$ onto $V_a$ produces an $m \times m$ Hermitian matrix $B_a$ on $V_a$. Diagonalizing $B_a$ inside each degenerate block $V_a$ yields a single orthonormal basis that diagonalizes **both $A$ and $B$ simultaneously**!
 - Furthermore, if $A$ and $B$ are **real symmetric** matrices ($A, B \in \mathbb{R}^{d\times d}, A^T = A, B^T = B, AB = BA$), `np.linalg.eigh` returns purely **real orthogonal** eigenvectors on $A$ and on each degenerate block $B_a$, guaranteeing a **real orthogonal** matrix $O \in O(d)$ ($O^T O = I_d$) that diagonalizes $A + iB$! Keep this result bookmarked: it is the exact secret weapon we will use in Sprint 3 to make two-qubit KAK immune to degenerate eigenvalues.
@@ -248,8 +271,8 @@ Unlike spectral decomposition (which requires square normal matrices), **every**
 $$A = U \Sigma V^\dagger = \sum_{k=1}^{\min(m,n)} \sigma_k |u_k\rangle\langle v_k|$$
 
 where $U \in U(m)$, $V \in U(n)$, and $\Sigma$ is diagonal with real non-negative **singular values** $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$.
-- The number of non-zero singular values equals $\operatorname{rank}(A)$.
-- If $\operatorname{rank}(A) = 1$, then $\sigma_2 = \sigma_3 = \dots = 0$, so $A = \sigma_1 |u_1\rangle\langle v_1|$ is an exact single outer product! In Sprint 2 (`kronecker.py`), reshaping a tensor product $L = A_1 \otimes B_1$ turns it into a rank-1 matrix whose top singular vectors $|u_1\rangle, |v_1\rangle$ immediately recover $A_1$ and $B_1$ with zero division-by-zero risks.
+- The number of non-zero singular values equals $\mathrm{rank}(A)$.
+- If $\mathrm{rank}(A) = 1$, then $\sigma_2 = \sigma_3 = \dots = 0$, so $A = \sigma_1 |u_1\rangle\langle v_1|$ is an exact single outer product! In Sprint 2 (`kronecker.py`), reshaping a tensor product $L = A_1 \otimes B_1$ turns it into a rank-1 matrix whose top singular vectors $|u_1\rangle, |v_1\rangle$ immediately recover $A_1$ and $B_1$ with zero division-by-zero risks.
 
 ### 2.5 Composite Systems, Tensor Products, Entanglement, and Endianness
 
@@ -260,7 +283,9 @@ $$|a\rangle \otimes |b\rangle = \begin{pmatrix} a_0 \binom{b_0}{b_1} \\ a_1 \bin
 
 Notice how to tell instantly whether a 2-qubit vector $|\psi\rangle = (\psi_{00}, \psi_{01}, \psi_{10}, \psi_{11})^T$ is a **product state** or **entangled**:
 - If $|\psi\rangle = |a\rangle \otimes |b\rangle$, then $\psi_{00}\psi_{11} = (a_0 b_0)(a_1 b_1) = (a_0 b_1)(a_1 b_0) = \psi_{01}\psi_{10}$, so:
+
   $$\det\begin{pmatrix} \psi_{00} & \psi_{01} \\ \psi_{10} & \psi_{11} \end{pmatrix} = \psi_{00}\psi_{11} - \psi_{01}\psi_{10} = 0$$
+
 - Conversely, if $\psi_{00}\psi_{11} - \psi_{01}\psi_{10} \neq 0$, no single-qubit states $|a\rangle, |b\rangle$ can ever factor $|\psi\rangle$, so $|\psi\rangle$ is **entangled**! For the Bell state $|\Phi^+\rangle = \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$, the determinant is $\frac{1}{\sqrt{2}}\cdot\frac{1}{\sqrt{2}} - 0 = \frac{1}{2}$ (maximally entangled!).
 
 #### Operator Kronecker Products (`np.kron`)
@@ -271,7 +296,7 @@ $$A \otimes B = \begin{pmatrix} A_{00} B & A_{01} B \\ A_{10} B & A_{11} B \end{
 Key algebraic rules (verify each using the block matrix above):
 1. **Mixed-product rule:** $(A \otimes B)(C \otimes D) = (AC) \otimes (BD)$. *(Local gates on `q0` and `q1` multiply independently on their own wires!)*
 2. **Adjoint and inverse:** $(A \otimes B)^\dagger = A^\dagger \otimes B^\dagger$ and $(A \otimes B)^{-1} = A^{-1} \otimes B^{-1}$. *(Hence the tensor product of two unitaries is unitary!)*
-3. **Trace:** $\operatorname{Tr}(A \otimes B) = \operatorname{Tr}(A)\operatorname{Tr}(B)$.
+3. **Trace:** $\mathrm{Tr}(A \otimes B) = \mathrm{Tr}(A)\mathrm{Tr}(B)$.
 4. **Determinant (for $2\times 2$ matrices $A, B$):** $\det(A \otimes B) = (\det A)^2 (\det B)^2$. *(In general, for $m\times m$ $A$ and $n\times n$ $B$, $\det(A\otimes B) = (\det A)^n (\det B)^m$. Notice that if $A, B \in SU(2)$, then $\det(A \otimes B) = 1^2 \cdot 1^2 = +1$, so $SU(2) \otimes SU(2)$ sits strictly inside $SU(4)$!)*
 
 #### Big-Endian vs Little-Endian Indexing Side by Side
@@ -300,6 +325,7 @@ For textbook accompaniment, see N&C Sections 4.2 and 4.3 (pp. 174 to 184).
 The three Pauli matrices $X, Y, Z$ satisfy two fundamental algebraic laws:
 1. **Involution:** $X^2 = Y^2 = Z^2 = I_2$.
 2. **Cyclic multiplication and anti-commutation:**
+
    $$XY = iZ = -YX, \qquad YZ = iX = -ZY, \qquad ZX = iY = -XZ$$
 
 We can write both laws in one compact equation using $\sigma_1 = X, \sigma_2 = Y, \sigma_3 = Z$:
@@ -324,7 +350,7 @@ Setting $\hat{n}$ to $(1,0,0)$, $(0,1,0)$, and $(0,0,1)$ immediately yields `rx(
 
 ### 3.2 Proof That $R_{\hat{n}}(\theta)$ Rotates the Bloch Vector by $\theta$ (and the Double Cover $SU(2) \to SO(3)$)
 
-Let us prove directly why the $\theta/2$ in $R_z(\theta) = \operatorname{diag}(e^{-i\theta/2}, e^{i\theta/2})$ produces a **full angle $\theta$** rotation on the 3D Bloch sphere!
+Let us prove directly why the $\theta/2$ in $R_z(\theta) = \mathrm{diag}(e^{-i\theta/2}, e^{i\theta/2})$ produces a **full angle $\theta$** rotation on the 3D Bloch sphere!
 
 Apply $R_z(\theta)$ to an arbitrary Bloch state $|\psi\rangle = \cos\frac{\vartheta}{2}|0\rangle + e^{i\varphi}\sin\frac{\vartheta}{2}|1\rangle$:
 
@@ -335,7 +361,9 @@ Factor $e^{-i\theta/2}$ out of both terms:
 $$R_z(\theta)|\psi\rangle = e^{-i\theta/2}\left(\cos\frac{\vartheta}{2}|0\rangle + e^{i(\varphi + \theta)}\sin\frac{\vartheta}{2}|1\rangle\right)$$
 
 Drop the unobservable global phase $e^{-i\theta/2}$: the polar angle $\vartheta$ is unchanged, while the azimuthal angle $\varphi$ has increased by **$+\theta$**! On the Bloch sphere:
+
 $$(r_x, r_y, r_z) = (\sin\vartheta\cos\varphi, \sin\vartheta\sin\varphi, \cos\vartheta) \;\longmapsto\; (\sin\vartheta\cos(\varphi+\theta), \sin\vartheta\sin(\varphi+\theta), \cos\vartheta)$$
+
 which is the exact 3D rotation matrix around the $z$-axis by angle $\theta$:
 
 $$\mathcal{R}_z(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{pmatrix} \in SO(3)$$
@@ -346,7 +374,9 @@ $$R_{\hat{n}}(\theta)\,(\vec{r}\cdot\vec{\sigma})\,R_{\hat{n}}(\theta)^\dagger =
 
 **The Spinor Double Cover ($SU(2) / \{\pm I\} \cong SO(3)$):**
 - Set $\theta = 2\pi$ ($360^\circ$ rotation on the Bloch sphere): $\vec{r}' = \vec{r}$ (every 3D Bloch vector returns to where it started), **yet** the $2\times 2$ unitary matrix is:
+
   $$R_{\hat{n}}(2\pi) = \cos(\pi) I_2 - i\sin(\pi)(\hat{n}\cdot\vec{\sigma}) = -I_2$$
+
 - It takes a $\theta = 4\pi$ ($720^\circ$) rotation for $R_{\hat{n}}(4\pi) = +I_2$!
 - Every 3D rotation $\mathcal{R} \in SO(3)$ corresponds to **two** matrices $+V$ and $-V$ in $SU(2)$. If you only care about equivalence up to global phase, $+V$ and $-V$ represent the same single-qubit gate. If you also track exact global phase $\alpha$ (as our `decompose_zyz` does!), shifting any rotation parameter by $2\pi$ flips $+V \to -V = e^{i\pi} V$, which is why `_wrap_pi_with_phase` adds $\pi$ to `alpha`.
 
@@ -375,9 +405,10 @@ Why did Nielsen and Chuang prove Theorem 4.1 (ZYZ) right before Controlled-$U$? 
 
 $$A = R_z(\beta) R_y\!\left(\frac{\gamma}{2}\right), \qquad B = R_y\!\left(-\frac{\gamma}{2}\right) R_z\!\left(-\frac{\delta + \beta}{2}\right), \qquad C = R_z\!\left(\frac{\delta - \beta}{2}\right)$$
 
-Check both cases of a circuit that applies $C$ on target, CNOT, $B$ on target, CNOT, $A$ on target, and phase $\operatorname{diag}(1, e^{i\alpha})$ on control:
+Check both cases of a circuit that applies $C$ on target, CNOT, $B$ on target, CNOT, $A$ on target, and phase $\mathrm{diag}(1, e^{i\alpha})$ on control:
 - **When control is $|0\rangle$:** Both CNOTs do nothing! Target receives $A B C = R_z(\beta) R_y(\gamma/2) R_y(-\gamma/2) R_z(-(\delta+\beta)/2) R_z((\delta-\beta)/2) = R_z(\beta) R_z(-\beta) = I_2$!
 - **When control is $|1\rangle$:** Both CNOTs apply $X$ to target, and control picks up $e^{i\alpha}$! Target receives:
+
   $$e^{i\alpha} A (X B X) C = e^{i\alpha} R_z(\beta) R_y\!\left(\frac{\gamma}{2}\right) \left[R_y\!\left(+\frac{\gamma}{2}\right) R_z\!\left(+\frac{\delta+\beta}{2}\right)\right] R_z\!\left(\frac{\delta-\beta}{2}\right) = e^{i\alpha} R_z(\beta) R_y(\gamma) R_z(\delta) = U$$
 
 That builds **any** two-qubit Controlled-$U$ gate using **at most 2 CNOTs**! (Consistent with our Section 1.3 parameter count and our Weyl chamber table where $CR_z(\theta)$ uses 2 CNOTs.)
@@ -404,20 +435,34 @@ Mathematically, physical quantum gates do not live in $U(d)$; they live in the *
 Three error metrics appear across quantum synthesis literature. Here is how they relate mathematically so you never confuse them when reading papers:
 
 1. **Spectral (Operator) Norm $\|A\|_2$ (N&C Eq. 4.61):**
+
    $$E(U, V) = \|U - V\|_2 = \max_{\||\psi\rangle\| = 1} \|(U - V)|\psi\rangle\| = \sigma_{\max}(U - V)$$
+
 2. **Frobenius Norm $\|A\|_F$ (used in `validation.py` and `metrics.py`):**
-   $$\|A\|_F = \sqrt{\operatorname{Tr}(A^\dagger A)} = \sqrt{\sum_{i,j} |A_{ij}|^2} = \sqrt{\sum_{k=1}^d \sigma_k^2(A)}$$
+
+   $$\|A\|_F = \sqrt{\mathrm{Tr}(A^\dagger A)} = \sqrt{\sum_{i,j} |A_{ij}|^2} = \sqrt{\sum_{k=1}^d \sigma_k^2(A)}$$
+
    Because $\sigma_{\max}^2 \le \sum_{k=1}^d \sigma_k^2 \le d\,\sigma_{\max}^2$, the two norms satisfy the tight sandwich inequality:
+
    $$\|A\|_2 \le \|A\|_F \le \sqrt{d}\,\|A\|_2$$
+
    For Stage 1 ($d \in \{2, 4\}$), $\sqrt{d} \in \{\sqrt{2}, 2\}$, so $\|A\|_2$ and $\|A\|_F$ agree within a factor of 2, and proving $\|U - e^{i\phi^*}\tilde{U}\|_F < 10^{-8}$ **strictly implies** $E(U, e^{i\phi^*}\tilde{U}) < 10^{-8}$!
 3. **Hilbert-Schmidt Process Fidelity $F_{\text{pro}}(U, \tilde{U})$ (used in Stage 2 numerical synthesis like SQUANDER):**
-   $$F_{\text{pro}}(U, \tilde{U}) = \frac{|\operatorname{Tr}(\tilde{U}^\dagger U)|^2}{d^2} \in [0, 1]$$
-   Let us derive the exact algebraic equation linking our `phase_aligned_frobenius_error` $E_{\text{Frob}}$ to $|\operatorname{Tr}(\tilde{U}^\dagger U)|$ when $U, \tilde{U} \in U(d)$! Recall from our trace derivation:
-   $$E_{\text{Frob}}^2(U, \tilde{U}) = \min_\phi \|U - e^{i\phi}\tilde{U}\|_F^2 = \underbrace{\operatorname{Tr}(U^\dagger U)}_{d} + \underbrace{\operatorname{Tr}(\tilde{U}^\dagger \tilde{U})}_{d} - 2\max_\phi \operatorname{Re}\!\left(e^{-i\phi}\operatorname{Tr}(\tilde{U}^\dagger U)\right)$$
-   The maximum of $\operatorname{Re}(e^{-i\phi} w)$ over $\phi$ is $|w| = |\operatorname{Tr}(\tilde{U}^\dagger U)|$ achieved at $e^{i\phi^*} = w / |w|$. Therefore:
-   $$E_{\text{Frob}}(U, \tilde{U}) = \sqrt{2d - 2|\operatorname{Tr}(\tilde{U}^\dagger U)|}$$
-   Check on $U = R_y(\varepsilon)$ vs $I_2$ ($d = 2$): $\operatorname{Tr}(I_2^\dagger R_y(\varepsilon)) = 2\cos(\varepsilon/2)$, so:
+
+   $$F_{\text{pro}}(U, \tilde{U}) = \frac{|\mathrm{Tr}(\tilde{U}^\dagger U)|^2}{d^2} \in [0, 1]$$
+
+   Let us derive the exact algebraic equation linking our `phase_aligned_frobenius_error` $E_{\text{Frob}}$ to $|\mathrm{Tr}(\tilde{U}^\dagger U)|$ when $U, \tilde{U} \in U(d)$! Recall from our trace derivation:
+
+   $$E_{\text{Frob}}^2(U, \tilde{U}) = \min_\phi \|U - e^{i\phi}\tilde{U}\|_F^2 = \underbrace{\mathrm{Tr}(U^\dagger U)}_{d} + \underbrace{\mathrm{Tr}(\tilde{U}^\dagger \tilde{U})}_{d} - 2\max_\phi \mathrm{Re}\!\left(e^{-i\phi}\mathrm{Tr}(\tilde{U}^\dagger U)\right)$$
+
+   The maximum of $\mathrm{Re}(e^{-i\phi} w)$ over $\phi$ is $|w| = |\mathrm{Tr}(\tilde{U}^\dagger U)|$ achieved at $e^{i\phi^*} = w / |w|$. Therefore:
+
+   $$E_{\text{Frob}}(U, \tilde{U}) = \sqrt{2d - 2|\mathrm{Tr}(\tilde{U}^\dagger U)|}$$
+
+   Check on $U = R_y(\varepsilon)$ vs $I_2$ ($d = 2$): $\mathrm{Tr}(I_2^\dagger R_y(\varepsilon)) = 2\cos(\varepsilon/2)$, so:
+
    $$E_{\text{Frob}}(I_2, R_y(\varepsilon)) = \sqrt{4 - 4\cos(\varepsilon/2)} = \sqrt{8\sin^2(\varepsilon/4)} = 2\sqrt{2}\,\left|\sin\frac{\varepsilon}{4}\right|$$
+
    Look at `tests/test_sprint1.py` line 92: `assert np.isclose(err_ab, 2.0 * np.sqrt(2.0) * np.sin(eps / 4.0), atol=1e-14)`. That test checks this exact closed-form identity!
 
 ### 4.3 Proof of Physical Measurement Error Bound and Multi-Gate Error Accumulation (N&C Box 4.1, p. 195)
@@ -482,41 +527,56 @@ Think about tracking where a 3D rigid-body rotation sends the north pole $\hat{z
 Let $U \in U(2)$ be any $2 \times 2$ unitary matrix:
 
 1. **Project $U \in U(2)$ onto $V \in SU(2)$:**
-   Since $|\det(U)| = 1$, write $\det(U) = e^{i\Phi}$ where $\Phi = \operatorname{atan2}(\operatorname{Im}\det U,\ \operatorname{Re}\det U) \in (-\pi, \pi]$. Define:
+   Since $|\det(U)| = 1$, write $\det(U) = e^{i\Phi}$ where $\Phi = \mathrm{atan2}(\mathrm{Im}\det U,\ \mathrm{Re}\det U) \in (-\pi, \pi]$. Define:
+
    $$\alpha = \frac{\Phi}{2} \in \left(-\frac{\pi}{2}, \frac{\pi}{2}\right], \qquad V = e^{-i\alpha} U$$
+
    Because $\det(c A) = c^2 \det(A)$ for any $2 \times 2$ matrix $A$, we have:
+
    $$\det(V) = (e^{-i\alpha})^2 \det(U) = e^{-i\Phi} e^{i\Phi} = +1$$
-   *(Notice why computing $\alpha = \frac{1}{2}\operatorname{angle}(\det U)$ and $V = e^{-i\alpha} U$ is cleaner and safer than `U / np.sqrt(det)`: `np.angle` explicitly selects the principal branch in $(-\pi, \pi]$ and immediately gives us the real scalar angle `alpha` needed by `Circuit.global_phase`!)*
+
+   *(Notice why computing $\alpha = \frac{1}{2}\mathrm{angle}(\det U)$ and $V = e^{-i\alpha} U$ is cleaner and safer than `U / np.sqrt(det)`: `np.angle` explicitly selects the principal branch in $(-\pi, \pi]$ and immediately gives us the real scalar angle `alpha` needed by `Circuit.global_phase`!)*
 
 2. **Parameterize $V \in SU(2)$ in Polar Coordinates:**
    By Section 5.1, $V = \begin{pmatrix} v_{00} & -v_{10}^* \\ v_{10} & v_{00}^* \end{pmatrix}$ with $|v_{00}|^2 + |v_{10}|^2 = 1$. Since $|v_{00}| \ge 0$ and $|v_{10}| \ge 0$ satisfy $|v_{00}|^2 + |v_{10}|^2 = 1$, there exists a unique angle $\gamma/2 \in [0, \pi/2]$ (so $\gamma \in [0, \pi]$) such that:
-   $$|v_{00}| = \cos\frac{\gamma}{2}, \qquad |v_{10}| = \sin\frac{\gamma}{2} \quad \implies \quad \gamma = 2\operatorname{atan2}\!\big(|v_{10}|,\ |v_{00}|\big)$$
+
+   $$|v_{00}| = \cos\frac{\gamma}{2}, \qquad |v_{10}| = \sin\frac{\gamma}{2} \quad \implies \quad \gamma = 2\mathrm{atan2}\!\big(|v_{10}|,\ |v_{00}|\big)$$
 
 3. **Match Phases Against $R_z(\beta) R_y(\gamma) R_z(\delta)$:**
    Multiply out the three rotation matrices explicitly:
+
    $$R_z(\beta) R_y(\gamma) R_z(\delta) = \begin{pmatrix} e^{-i\beta/2} & 0 \\ 0 & e^{i\beta/2} \end{pmatrix} \begin{pmatrix} \cos\frac{\gamma}{2} & -\sin\frac{\gamma}{2} \\ \sin\frac{\gamma}{2} & \cos\frac{\gamma}{2} \end{pmatrix} \begin{pmatrix} e^{-i\delta/2} & 0 \\ 0 & e^{i\delta/2} \end{pmatrix}$$
+
    $$= \begin{pmatrix} e^{-i(\beta + \delta)/2}\cos\frac{\gamma}{2} & -e^{-i(\beta - \delta)/2}\sin\frac{\gamma}{2} \\ e^{i(\beta - \delta)/2}\sin\frac{\gamma}{2} & e^{i(\beta + \delta)/2}\cos\frac{\gamma}{2} \end{pmatrix}$$
 
    Compare the first column $(v_{00}, v_{10})^T$ with the polar forms $v_{00} = |v_{00}| e^{i\arg(v_{00})}$ and $v_{10} = |v_{10}| e^{i\arg(v_{10})}$:
    - When both $|v_{00}| > 0$ and $|v_{10}| > 0$ ($0 < \gamma < \pi$), both complex phases are uniquely defined:
+
      $$-\frac{\beta + \delta}{2} = \arg(v_{00}), \qquad \frac{\beta - \delta}{2} = \arg(v_{10})$$
+
      Solving this $2 \times 2$ linear system gives:
+
      $$\beta = -\arg(v_{00}) + \arg(v_{10}), \qquad \delta = -\arg(v_{00}) - \arg(v_{10})$$
+
    - Because $V \in SU(2)$ already enforces $v_{01} = -v_{10}^*$ and $v_{11} = v_{00}^*$, the second column of $R_z(\beta) R_y(\gamma) R_z(\delta)$ matches $V$ automatically! Multiplying by $e^{i\alpha}$ recovers $U = e^{i\alpha} R_z(\beta) R_y(\gamma) R_z(\delta)$ identically.
 
 ### 5.3 Three Worked Hand Calculations (Covering Every Code Branch)
 
 #### Worked Example A (General Branch $0 < \gamma < \pi$): Hadamard Gate $H$
+
 $$H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$$
+
 1. $\det(H) = -\frac{1}{2} - \frac{1}{2} = -1$. In NumPy, `np.angle(-1 + 0j) = +pi`, so $\alpha = \pi/2$ and $e^{-i\alpha} = -i$.
 2. $V = -iH = \frac{1}{\sqrt{2}}\begin{pmatrix} -i & -i \\ -i & +i \end{pmatrix}$. Check $\det(V) = \frac{1}{2}((-i)(+i) - (-i)(-i)) = \frac{1}{2}(1 - (-1)) = +1$.
-3. $|v_{00}| = 1/\sqrt{2}$ and $|v_{10}| = 1/\sqrt{2} \implies \gamma = 2\operatorname{atan2}(1/\sqrt{2}, 1/\sqrt{2}) = \pi/2$.
+3. $|v_{00}| = 1/\sqrt{2}$ and $|v_{10}| = 1/\sqrt{2} \implies \gamma = 2\mathrm{atan2}(1/\sqrt{2}, 1/\sqrt{2}) = \pi/2$.
 4. $\arg(v_{00}) = \arg(-i/\sqrt{2}) = -\pi/2$ and $\arg(v_{10}) = \arg(-i/\sqrt{2}) = -\pi/2$.
 5. `half_sum = -(-pi/2) = +pi/2`, `half_diff = -pi/2`, so $\beta = 0$ and $\delta = \pi$.
    *(Verify against our actual CLI output: `synthesize.py --gate H` prints `00: RZ(pi)` then `01: RY(pi/2)`, meaning `delta = pi` acts first in time, followed by `gamma = pi/2`, with `beta = 0` pruned. Matrix product check: $e^{i\pi/2} R_y(\pi/2) R_z(\pi) = i \cdot \frac{1}{\sqrt{2}}\begin{pmatrix}1 & -1 \\ 1 & 1\end{pmatrix}\begin{pmatrix}-i & 0 \\ 0 & i\end{pmatrix} = \frac{1}{\sqrt{2}}\begin{pmatrix}1 & 1 \\ 1 & -1\end{pmatrix} = H$! Note that order matters: reversing the two gates to $e^{i\pi/2} R_z(\pi) R_y(\pi/2)$ does not equal $H$.)*
 
 #### Worked Example B (Gimbal Lock at $\gamma = 0$): Phase Gate $T$
+
 $$T = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\pi/4} \end{pmatrix}$$
+
 1. $\det(T) = e^{i\pi/4} \implies \alpha = \pi/8$.
 2. $V = e^{-i\pi/8} T = \begin{pmatrix} e^{-i\pi/8} & 0 \\ 0 & e^{i\pi/8} \end{pmatrix}$.
 3. $|v_{00}| = 1, |v_{10}| = 0 < 10^{-12} \implies$ enters the `abs_v10 < tol` branch!
@@ -524,14 +584,18 @@ $$T = \begin{pmatrix} 1 & 0 \\ 0 & e^{i\pi/4} \end{pmatrix}$$
 5. Emits a 1-gate circuit `[RZ(pi/4)]` with `global_phase = pi/8`. Check: $e^{i\pi/8} R_z(\pi/4) = T$ identically.
 
 #### Worked Example C (Gimbal Lock at $\gamma = \pi$): Pauli $X$ Gate
+
 $$X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$$
+
 1. $\det(X) = -1 \implies \alpha = \pi/2$ and $e^{-i\alpha} = -i$.
 2. $V = -iX = \begin{pmatrix} 0 & -i \\ -i & 0 \end{pmatrix}$.
 3. $|v_{00}| = 0 < 10^{-12}, |v_{10}| = 1 \implies$ enters the `abs_v00 < tol` branch!
 4. Sets $\gamma = \pi$, $\delta = 0$, and $\beta = 2\arg(-i) = 2(-\pi/2) = -\pi$.
 5. `_wrap_pi_with_phase(-pi)` wraps $-\pi \to +\pi$ ($k = -1$, odd!) and adds $+\pi$ to $\alpha$: $\alpha = \pi/2 + \pi \to -\pi/2$ after wrapping.
 6. Check exact matrix with global phase:
+
    $$e^{-i\pi/2} R_z(\pi) R_y(\pi) R_z(0) = (-i)\begin{pmatrix} -i & 0 \\ 0 & i \end{pmatrix}\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} = (-i)\begin{pmatrix} 0 & i \\ i & 0 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} = X$$
+
    Exact match down to the sign!
 
 ### 5.4 Rigorous IEEE-754 Floating-Point Stability Analysis (`arccos` vs `atan2`)
@@ -541,17 +605,23 @@ Why do naive textbook implementations that write `gamma = 2 * np.arccos(abs(v[0,
 In IEEE-754 double precision (`float64`), any real number near $1$ is stored with a 53-bit significand (machine epsilon $\epsilon_{\text{mach}} = 2^{-52} \approx 2.22 \times 10^{-16}$). Look at two separate disasters that hit $\arccos(|v_{00}|)$ when $\gamma$ is small:
 
 1. **Catastrophic representation loss inside $\cos(\gamma/2)$:**
+
    $$\cos\frac{\gamma}{2} = 1 - \frac{\gamma^2}{8} + \frac{\gamma^4}{384} - \cdots$$
+
    Whenever $\frac{\gamma^2}{8} < \frac{1}{2}\epsilon_{\text{mach}} \approx 1.11 \times 10^{-16}$, i.e., for **every angle $|\gamma| < 3 \times 10^{-8}$**, floating-point arithmetic rounds $1 - \gamma^2/8$ to **literally `1.0`**, so $\arccos(|v_{00}|)$ returns exact `0.0`! Even for $\gamma = 10^{-5}$, $\gamma^2/8 \approx 1.25 \times 10^{-11}$ has already thrown away 11 of the 16 decimal digits of precision!
 2. **Derivative blowup (infinite condition number at $x = 1$):**
    By calculus, if $x = |v_{00}|$ has rounding error $\Delta x \sim \epsilon_{\text{mach}}$, the error in $\gamma = 2\arccos(x)$ is:
+
    $$|\Delta\gamma| \approx 2\left|\frac{d}{dx}\arccos(x)\right| |\Delta x| = \frac{2|\Delta x|}{\sqrt{1 - x^2}} = \frac{2|\Delta x|}{\sin(\gamma/2)} \approx \frac{4\epsilon_{\text{mach}}}{\gamma}$$
+
    The smaller $\gamma$ gets, the *larger* the angle error blows up! And if someone tries to mask that instability by setting `np.isclose(cos_half, 1.0, atol=1e-7)` (as in `qnvkit/src/qnvkit/decompose/euler.py`), then $\gamma^2/8 \le 10^{-7}$ zeroes out every rotation below $\gamma \approx 8.9 \times 10^{-4}$ rad, producing a massive reconstruction error of $3.54 \times 10^{-4}$ on `Ry(5e-4)`!
 
 **Why `2 * np.arctan2(|v10|, |v00|)` is immune to both disasters:**
 - $|v_{10}| = \sin(\gamma/2) \approx \gamma/2$ does NOT add $1$ to a tiny quantity; floating-point stores $\gamma/2$ with all 53 bits of significand intact down to $\sim 10^{-308}$!
-- Differentiate $g(y, x) = 2\operatorname{atan2}(y, x)$ at any point $(x, y) = (\cos\frac{\gamma}{2}, \sin\frac{\gamma}{2})$ on the unit circle:
-  $$\nabla g = \left(\frac{\partial g}{\partial x}, \frac{\partial g}{\partial y}\right) = \left(\frac{-2y}{x^2 + y^2},\ \frac{2x}{x^2 + y^2}\right) = (-2\sin\tfrac{\gamma}{2},\ 2\cos\tfrac{\gamma}{2}) \implies \|\nabla g\|_2 = 2$$
+- Differentiate $g(y, x) = 2\mathrm{atan2}(y, x)$ at any point $(x, y) = (\cos\frac{\gamma}{2}, \sin\frac{\gamma}{2})$ on the unit circle:
+
+  $$\nabla g = \left(\frac{\partial g}{\partial x}, \frac{\partial g}{\partial y}\right) = \left(\frac{-2y}{x^2 + y^2},\ \frac{2x}{x^2 + y^2}\right) = (-2\sin\frac{\gamma}{2},\ 2\cos\frac{\gamma}{2}) \implies \|\nabla g\|_2 = 2$$
+
   The gradient norm is identically **$2$ everywhere** on $[0, \pi]$ (never blowing up at $0$ or $\pi$!), keeping $|\Delta\gamma| \lesssim 2\epsilon_{\text{mach}} \approx 4.4 \times 10^{-16}$ across the entire range!
 
 **Why do we still branch on `|v10| < 1e-12` and `|v00| < 1e-12`?**
@@ -559,7 +629,9 @@ Not for $\gamma$ (which `atan2` computes accurately even at $10^{-20}$!), but fo
 - If a matrix was computed by prior floating-point operations (such as KAK eigendecomposition in Sprint 2!), a mathematically zero entry $v_{10} = 0$ often contains $10^{-16}$ rounding dust like `1.2e-16 - 0.9e-16j`.
 - Calling `np.angle(v[1, 0])` on random rounding dust produces a **random garbage angle $\phi_{\text{dust}} \in (-\pi, \pi]$**, emitting two huge canceling rotations $R_z(+\phi_{\text{dust}})$ and $R_z(-\phi_{\text{dust}})$ instead of a clean single $R_z$ gate!
 - Thresholding at `GIMBAL_TOL = 1e-12` eliminates all numerical dust cleanly while bounding the worst-case truncation error by:
+
   $$\max_{|v_{10}| < 10^{-12}} E_{\text{Frob}}\big(R_y(\gamma), I_2\big) = 2\sqrt{2}\sin\frac{\gamma}{4} \approx \frac{\gamma}{\sqrt{2}} \approx \sqrt{2}\,|v_{10}| < 1.42 \times 10^{-12} \ll 10^{-8}$$
+
   *(For `Ry(1e-12)`, $|v_{10}| = 5 \times 10^{-13}$, giving $7.071 \times 10^{-13}$; for `Ry(pi - 1e-12)`, rounding at the threshold gives $7.072 \times 10^{-13}$, which is the `max_err=7.072e-13` printed by `verify.py`.)*
 
 ### 5.5 Haar Measure on $U(d)$ and Full Proof of Mezzadri's QR Algorithm (2007)
@@ -578,26 +650,38 @@ By Haar's Theorem (1933), every compact topological group (such as $U(d)$) posse
 Let us prove from first principles why `haar.py` works:
 
 1. **Draw a Complex Ginibre Matrix $Z$:** Let $Z \in \mathbb{C}^{d\times d}$ have independent entries $Z_{jk} = \frac{1}{\sqrt{2}}(X_{jk} + i Y_{jk})$ with $X_{jk}, Y_{jk} \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$. The joint probability density of $Z$ is:
-   $$p(Z) = \frac{1}{\pi^{d^2}} \prod_{j,k=1}^d e^{-|Z_{jk}|^2} = \frac{1}{\pi^{d^2}} \exp\!\left(-\sum_{j,k} |Z_{jk}|^2\right) = \frac{1}{\pi^{d^2}} \exp\!\big(-\operatorname{Tr}(Z^\dagger Z)\big)$$
+
+   $$p(Z) = \frac{1}{\pi^{d^2}} \prod_{j,k=1}^d e^{-|Z_{jk}|^2} = \frac{1}{\pi^{d^2}} \exp\!\left(-\sum_{j,k} |Z_{jk}|^2\right) = \frac{1}{\pi^{d^2}} \exp\!\big(-\mathrm{Tr}(Z^\dagger Z)\big)$$
+
 2. **Prove $Z$ is Left-Unitarily Invariant:** Let $W \in U(d)$ be any fixed unitary matrix and set $Z' = W Z$. Since $|\det W| = 1$ (unit Jacobian) and:
-   $$\operatorname{Tr}((Z')^\dagger Z') = \operatorname{Tr}(Z^\dagger \underbrace{W^\dagger W}_{I_d} Z) = \operatorname{Tr}(Z^\dagger Z)$$
+
+   $$\mathrm{Tr}((Z')^\dagger Z') = \mathrm{Tr}(Z^\dagger \underbrace{W^\dagger W}_{I_d} Z) = \mathrm{Tr}(Z^\dagger Z)$$
+
    we have $p(W Z) = p(Z)$, so **$W Z$ has the exact same probability distribution as $Z$**! *(Also note $\det(Z) \neq 0$ with probability $1$ because $\det(Z) = 0$ is a lower-dimensional polynomial surface of measure zero.)*
-3. **Why Standard QR Is Ambiguous:** Any invertible $Z$ factors as $Z = Q R$ with $Q \in U(d)$ and $R$ upper-triangular. However, for *any* diagonal unitary matrix $\Lambda = \operatorname{diag}(e^{i\theta_1}, \dots, e^{i\theta_d})$, setting $\tilde{Q} = Q\Lambda$ and $\tilde{R} = \Lambda^\dagger R$ ALSO satisfies $\tilde{Q}\tilde{R} = QR = Z$ with $\tilde{Q} \in U(d)$ and $\tilde{R}$ upper-triangular! Standard Householder QR (`np.linalg.qr`) picks $\Lambda$ depending on internal reflection pivot signs, breaking unitary invariance ($Q(WZ) \neq W Q(Z)$!).
+3. **Why Standard QR Is Ambiguous:** Any invertible $Z$ factors as $Z = Q R$ with $Q \in U(d)$ and $R$ upper-triangular. However, for *any* diagonal unitary matrix $\Lambda = \mathrm{diag}(e^{i\theta_1}, \dots, e^{i\theta_d})$, setting $\tilde{Q} = Q\Lambda$ and $\tilde{R} = \Lambda^\dagger R$ ALSO satisfies $\tilde{Q}\tilde{R} = QR = Z$ with $\tilde{Q} \in U(d)$ and $\tilde{R}$ upper-triangular! Standard Householder QR (`np.linalg.qr`) picks $\Lambda$ depending on internal reflection pivot signs, breaking unitary invariance ($Q(WZ) \neq W Q(Z)$!).
 4. **Make QR Unique by Enforcing Positive Real Diagonals on $\tilde{R}$:** Suppose $Z = Q_1 R_1 = Q_2 R_2$ are two QR factorizations of an invertible matrix $Z$ such that **both $R_1$ and $R_2$ have strictly real, positive diagonal entries** ($(R_1)_{jj} > 0$ and $(R_2)_{jj} > 0$). Rearranging gives:
+
    $$Q_2^\dagger Q_1 = R_2 R_1^{-1}$$
-   The left-hand side $Q_2^\dagger Q_1$ is **unitary**, while the right-hand side $R_2 R_1^{-1}$ is **upper-triangular**! The only upper-triangular unitary matrices are **diagonal** matrices (check column norms starting from column 1!). Thus $Q_2^\dagger Q_1 = \operatorname{diag}((R_2)_{11}/(R_1)_{11}, \dots, (R_2)_{dd}/(R_1)_{dd})$. Since its diagonal entries have modulus $1$ (unitary) AND are ratios of strictly positive real numbers, every diagonal entry must equal **$+1$**! Hence $Q_2^\dagger Q_1 = I_d \implies Q_1 = Q_2$ and $R_1 = R_2$!
-5. **Construct the Unique $\tilde{Q}(Z)$:** Starting from any LAPACK output $Z = Q R$, define $\Lambda = \operatorname{diag}(R_{11}/|R_{11}|, \dots, R_{dd}/|R_{dd}|)$, $\tilde{Q} = Q\Lambda$, and $\tilde{R} = \Lambda^\dagger R$. Notice $\tilde{R}_{jj} = (R_{jj}^* / |R_{jj}|) R_{jj} = |R_{jj}| > 0$, so $(\tilde{Q}(Z), \tilde{R}(Z))$ is **the unique positive-diagonal QR factorization of $Z$**!
+
+   The left-hand side $Q_2^\dagger Q_1$ is **unitary**, while the right-hand side $R_2 R_1^{-1}$ is **upper-triangular**! The only upper-triangular unitary matrices are **diagonal** matrices (check column norms starting from column 1!). Thus $Q_2^\dagger Q_1 = \mathrm{diag}((R_2)_{11}/(R_1)_{11}, \dots, (R_2)_{dd}/(R_1)_{dd})$. Since its diagonal entries have modulus $1$ (unitary) AND are ratios of strictly positive real numbers, every diagonal entry must equal **$+1$**! Hence $Q_2^\dagger Q_1 = I_d \implies Q_1 = Q_2$ and $R_1 = R_2$!
+5. **Construct the Unique $\tilde{Q}(Z)$:** Starting from any LAPACK output $Z = Q R$, define $\Lambda = \mathrm{diag}(R_{11}/|R_{11}|, \dots, R_{dd}/|R_{dd}|)$, $\tilde{Q} = Q\Lambda$, and $\tilde{R} = \Lambda^\dagger R$. Notice $\tilde{R}_{jj} = (R_{jj}^* / |R_{jj}|) R_{jj} = |R_{jj}| > 0$, so $(\tilde{Q}(Z), \tilde{R}(Z))$ is **the unique positive-diagonal QR factorization of $Z$**!
 6. **Conclude Haar Invariance in One Line:** Multiply $Z$ on the left by any fixed unitary $W \in U(d)$:
+
    $$W Z = (W \tilde{Q}(Z))\,\tilde{R}(Z)$$
+
    Look at the two factors on the right: $(W \tilde{Q}(Z))$ is unitary, and $\tilde{R}(Z)$ is upper-triangular with strictly positive real diagonal! By **uniqueness** (Step 4), the unique positive-diagonal Q-factor of $W Z$ MUST be $W \tilde{Q}(Z)$:
+
    $$\tilde{Q}(W Z) = W\,\tilde{Q}(Z)$$
+
    Since $W Z \stackrel{d}{=} Z$ (Step 2), it follows immediately that $W\,\tilde{Q}(Z) \stackrel{d}{=} \tilde{Q}(Z)$ for every $W \in U(d)$! Therefore $\tilde{Q}(Z)$ is **strictly Haar-distributed on $U(d)$**.
 
-#### Why $\mathbb{E}[U_{jk}] = 0$ and $\mathbb{E}[|\operatorname{Tr}(U)|^2] = 1$ (Checked in `test_sprint1.py`)
+#### Why $\mathbb{E}[U_{jk}] = 0$ and $\mathbb{E}[|\mathrm{Tr}(U)|^2] = 1$ (Checked in `test_sprint1.py`)
 - Multiply $U$ by $W = -I_d \in U(d)$: by Haar invariance, $-U \stackrel{d}{=} U \implies \mathbb{E}[U_{jk}] = -\mathbb{E}[U_{jk}] \implies \mathbb{E}[U_{jk}] = 0$.
-- Multiply $U$ on the left by diagonal phase matrix $W = \operatorname{diag}(e^{i\phi_1}, \dots, e^{i\phi_d})$: then $(W U)_{jj} = e^{i\phi_j} U_{jj}$, so for $j \neq k$, $\mathbb{E}[U_{jj} U_{kk}^*] = e^{i(\phi_j - \phi_k)}\mathbb{E}[U_{jj} U_{kk}^*]$ for all angles $\phi_j, \phi_k \implies \mathbb{E}[U_{jj} U_{kk}^*] = 0$. Meanwhile, multiplying by permutation matrices shows all $d^2$ entries have identical mean squared magnitude $\mathbb{E}[|U_{jk}|^2] = \frac{1}{d}$ (since each column has norm $\sum_{j=1}^d |U_{jk}|^2 = 1$). Summing over the diagonal:
-  $$\mathbb{E}\!\left[|\operatorname{Tr}(U)|^2\right] = \sum_{j=1}^d \mathbb{E}[|U_{jj}|^2] + \sum_{j \neq k} \underbrace{\mathbb{E}[U_{jj} U_{kk}^*]}_{0} = d \cdot \frac{1}{d} = 1$$
-  Remarkably, $\mathbb{E}[|\operatorname{Tr}(U)|^2] = 1$ holds for **every dimension $d \ge 1$** ($d=2, d=4, \dots$)! If someone omits Mezzadri's phase fix, $\mathbb{E}[|\operatorname{Tr}(Q)|^2]$ deviates noticeably above $1$, so our test catches biased QR samplers automatically.
+- Multiply $U$ on the left by diagonal phase matrix $W = \mathrm{diag}(e^{i\phi_1}, \dots, e^{i\phi_d})$: then $(W U)_{jj} = e^{i\phi_j} U_{jj}$, so for $j \neq k$, $\mathbb{E}[U_{jj} U_{kk}^*] = e^{i(\phi_j - \phi_k)}\mathbb{E}[U_{jj} U_{kk}^*]$ for all angles $\phi_j, \phi_k \implies \mathbb{E}[U_{jj} U_{kk}^*] = 0$. Meanwhile, multiplying by permutation matrices shows all $d^2$ entries have identical mean squared magnitude $\mathbb{E}[|U_{jk}|^2] = \frac{1}{d}$ (since each column has norm $\sum_{j=1}^d |U_{jk}|^2 = 1$). Summing over the diagonal:
+
+  $$\mathbb{E}\!\left[|\mathrm{Tr}(U)|^2\right] = \sum_{j=1}^d \mathbb{E}[|U_{jj}|^2] + \sum_{j \neq k} \underbrace{\mathbb{E}[U_{jj} U_{kk}^*]}_{0} = d \cdot \frac{1}{d} = 1$$
+
+  Remarkably, $\mathbb{E}[|\mathrm{Tr}(U)|^2] = 1$ holds for **every dimension $d \ge 1$** ($d=2, d=4, \dots$)! If someone omits Mezzadri's phase fix, $\mathbb{E}[|\mathrm{Tr}(Q)|^2]$ deviates noticeably above $1$, so our test catches biased QR samplers automatically.
 
 ### 5.6 Conceptual Preview of Sprint 2: Bell States and the Magic Basis $M$
 
@@ -736,7 +820,7 @@ def optimal_global_phase(target: np.ndarray, reconstructed: np.ndarray) -> float
         return 0.0
     return float(np.angle(overlap))
 ```
-Implements $\phi^* = \arg\operatorname{Tr}(\tilde{U}^\dagger U)$ from Chapter 4.2. If `overlap == 0` (orthogonal matrices such as `I2` vs `X`), returns `0.0` cleanly.
+Implements $\phi^* = \arg(\mathrm{Tr}(\tilde{U}^\dagger U))$ from Chapter 4.2. If `overlap == 0` (orthogonal matrices such as `I2` vs `X`), returns `0.0` cleanly.
 
 ```python
 def phase_aligned_frobenius_error(target: np.ndarray, reconstructed: np.ndarray) -> float:
@@ -909,13 +993,14 @@ Find $(\alpha, \beta, \gamma, \delta)$ for $U = R_x(\theta) = \begin{pmatrix} \c
 
 *Solution:*
 1. $\det(R_x(\theta)) = \cos^2\frac{\theta}{2} - (-i\sin\frac{\theta}{2})^2 = \cos^2\frac{\theta}{2} + \sin^2\frac{\theta}{2} = +1 \implies \alpha = 0$ and $V = U$.
-2. $|v_{00}| = \cos(\theta/2)$ and $|v_{10}| = \sin(\theta/2) \implies \gamma = 2\operatorname{atan2}(\sin\frac{\theta}{2}, \cos\frac{\theta}{2}) = \theta$.
+2. $|v_{00}| = \cos(\theta/2)$ and $|v_{10}| = \sin(\theta/2) \implies \gamma = 2\mathrm{atan2}(\sin\frac{\theta}{2}, \cos\frac{\theta}{2}) = \theta$.
 3. $\arg(v_{00}) = 0$ and $\arg(v_{10}) = \arg(-i\sin\frac{\theta}{2}) = -\frac{\pi}{2}$.
 4. $\beta = -0 + (-\pi/2) = -\frac{\pi}{2}$ and $\delta = -0 - (-\pi/2) = +\frac{\pi}{2}$.
 5. Conclusion: $R_x(\theta) = R_z(-\pi/2)\,R_y(\theta)\,R_z(\pi/2)$! (Geometrically: rotate $x$-axis onto $y$-axis by $+\pi/2$ around $z$, rotate around $y$ by $\theta$, rotate back by $-\pi/2$ around $z$.)
 
 #### Exercise 3: Entanglement Determinant Check
 Which of these two 2-qubit states is entangled, and why?
+
 $$|\psi_A\rangle = \frac{1}{2}(|00\rangle - |01\rangle - |10\rangle + |11\rangle), \qquad |\psi_B\rangle = \frac{1}{2}(|00\rangle + |01\rangle + |10\rangle - |11\rangle)$$
 
 *Solution:*
@@ -926,8 +1011,8 @@ $$|\psi_A\rangle = \frac{1}{2}(|00\rangle - |01\rangle - |10\rangle + |11\rangle
 
 1. **Q: Why do we reject non-unitary matrices, yet we do NOT check `det(U) == 1`?**
    A: Quantum evolution must preserve probability norms ($\|U|\psi\rangle\| = 1$), which is equivalent to $U^\dagger U = I$. A valid unitary has $|\det U| = 1$, not necessarily $\det U = +1$; standard gates like $H, X, Y, Z, \text{CNOT}, \text{SWAP}$ all have $\det = -1$, and $T$ has $\det = e^{i\pi/4}$. We validate $U^\dagger U = I$ and then factor out the global phase $\det(U)^{1/d}$ into $SU(d)$.
-2. **Q: How does your error metric remove global phase, and why doesn't it break when $\operatorname{Tr}(U) = 0$?**
-   A: Minimizing $\|U - e^{i\phi}\tilde{U}\|_F^2$ analytically gives $e^{i\phi^*} = \operatorname{Tr}(\tilde{U}^\dagger U) / |\operatorname{Tr}(\tilde{U}^\dagger U)|$. Even if $\operatorname{Tr}(U) = 0$ (like Pauli $X$ or CNOT), $\tilde{U}^\dagger U \approx e^{i\phi} I_d$, whose trace has magnitude $d \in \{2, 4\} \neq 0$.
+2. **Q: How does your error metric remove global phase, and why doesn't it break when $\mathrm{Tr}(U) = 0$?**
+   A: Minimizing $\|U - e^{i\phi}\tilde{U}\|_F^2$ analytically gives $e^{i\phi^*} = \mathrm{Tr}(\tilde{U}^\dagger U) / |\mathrm{Tr}(\tilde{U}^\dagger U)|$. Even if $\mathrm{Tr}(U) = 0$ (like Pauli $X$ or CNOT), $\tilde{U}^\dagger U \approx e^{i\phi} I_d$, whose trace has magnitude $d \in \{2, 4\} \neq 0$.
 3. **Q: Why does your Frobenius check `< 1e-8` guarantee accurate quantum measurements?**
    A: Because $\|A\|_2 \le \|A\|_F$, a Frobenius error below $10^{-8}$ implies operator-norm error $E(U, e^{i\phi^*}\tilde{U}) < 10^{-8}$, which bounds the worst-case difference in any measurement outcome probability by $2 \times 10^{-8}$.
 4. **Q: Why use `2 * atan2(|v10|, |v00|)` instead of `2 * arccos(|v00|)` in ZYZ?**
